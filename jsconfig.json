@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "NodeNext",
+    "moduleResolution": "nodenext",
+    "typeRoots": ["global.d.ts"],
+    "allowImportingTsExtensions": true
+  }
+}
