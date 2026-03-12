@@ -39,7 +39,10 @@ export default {
       );
 
       if (activationMessage) {
-        message.delete();
+        repoThreadsWebhook.deleteMessage(
+          activationMessage.id,
+          activationMessage.channelId,
+        );
       }
     }
   },
