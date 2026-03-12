@@ -5,6 +5,7 @@ import {
   type GuildBasedChannel,
   ThreadChannel,
 } from "discord.js";
+import type { GithubRepo } from "./types.ts";
 
 export const findGitLogChannel = async (
   channelsCache: Collection<string, GuildBasedChannel>,
@@ -57,4 +58,31 @@ export const sendActivateMessage = async (
 5. Click \`Add Webhook\`
 -# This message will be deleted when the first message from git webhook is received`,
   });
+};
+
+export const generateRepoEmbed = (repo: GithubRepo) => {
+  return {
+    fields: [
+      {
+        name: "Created",
+        value: `<t:${Date.parse(repo.created_at) / 1000}:R>`,
+        inline: true,
+      },
+      {
+        name: "Pushed",
+        value: `<t:${Date.parse(repo.pushed_at) / 1000}:R>`,
+        inline: true,
+      },
+      {
+        name: "Updated",
+        value: `<t:${Date.parse(repo.updated_at) / 1000}:R>`,
+        inline: true,
+      },
+    ],
+    color: 5763719,
+    author: {
+      name: repo.full_name,
+      icon_url: repo.owner.avatar_url,
+    },
+  };
 };

@@ -8,6 +8,7 @@ import type { Command, GithubRepo } from "../types.ts";
 import {
   findGitLogChannel,
   findWebhooks,
+  generateRepoEmbed,
   sendActivateMessage,
 } from "../utils.ts";
 
@@ -29,11 +30,13 @@ export default {
       style: ButtonStyle.Primary,
     };
 
-    await interaction.reply("Initializing setup");
+    await interaction.reply("Fetching git log channel");
 
     if (gitLogChannel) {
       interaction.editReply("Git log channel found");
     } else {
+      await interaction.editReply("Git log channel not found, creating");
+
       gitLogChannel = await interaction.guild.channels.create({
         type: ChannelType.GuildForum,
         name: "git-log",
@@ -75,32 +78,7 @@ export default {
 
         await repoThreadsWebhook.editMessage(message.id, {
           content: "",
-          embeds: [
-            {
-              fields: [
-                {
-                  name: "Created",
-                  value: `<t:${Date.parse(repo.created_at) / 1000}:R>`,
-                  inline: true,
-                },
-                {
-                  name: "Pushed",
-                  value: `<t:${Date.parse(repo.pushed_at) / 1000}:R>`,
-                  inline: true,
-                },
-                {
-                  name: "Updated",
-                  value: `<t:${Date.parse(repo.updated_at) / 1000}:R>`,
-                  inline: true,
-                },
-              ],
-              color: 5763719,
-              author: {
-                name: repo.full_name,
-                icon_url: repo.owner.avatar_url,
-              },
-            },
-          ],
+          embeds: [generateRepoEmbed(repo)],
           threadId: message.channelId,
           components: [
             {

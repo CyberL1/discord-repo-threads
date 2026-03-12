@@ -1,6 +1,10 @@
 import type { Message, ThreadChannel } from "discord.js";
 import type { Event } from "../types.ts";
-import { findGitLogChannel, findWebhooks } from "../utils.ts";
+import {
+  findGitLogChannel,
+  findWebhooks,
+  generateRepoEmbed,
+} from "../utils.ts";
 
 export default {
   name: "messageCreate",
@@ -15,7 +19,9 @@ export default {
       return;
     }
 
-    if ((message.channel as ThreadChannel).parentId != gitLogChannel.id) {
+    const channel = message.channel as ThreadChannel;
+
+    if (channel.parentId != gitLogChannel.id) {
       return;
     }
 
@@ -27,12 +33,27 @@ export default {
     }
 
     if (![gitWebhook.id, repoThreadsWebhook.id].includes(message.author.id)) {
-      message.delete();
+      if (message.deletable) {
+        message.delete();
+      }
       return;
     }
 
     if (message.author.id === gitWebhook.id) {
-      const activationMessage = (await message.channel.messages.fetch()).find(
+      const starterMessage = await channel.fetchStarterMessage();
+
+      const repoReq = await fetch(
+        `https://api.github.com/repos/${starterMessage.embeds[0].author.name}`,
+      );
+
+      const repo = await repoReq.json();
+
+      repoThreadsWebhook.editMessage(starterMessage.id, {
+        threadId: message.channelId,
+        embeds: [generateRepoEmbed(repo)],
+      });
+
+      const activationMessage = (await channel.messages.fetch()).find(
         (message) =>
           message.author.id === repoThreadsWebhook.id &&
           message.content.startsWith("Activate thread"),
