@@ -106,7 +106,7 @@ client.on("interactionCreate", async (interaction) => {
 
         const message = await repoThreadsWebhook.send({
           threadName: repo.name,
-          content: `<@${interaction.member?.user.id}>`,
+          content: `<@${interaction.user.id}>`,
         });
 
         await repoThreadsWebhook.editMessage(message.id, {
