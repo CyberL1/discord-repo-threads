@@ -91,67 +91,65 @@ client.on("interactionCreate", async (interaction) => {
         `https://api.github.com/users/${username}/repos?per_page=100`,
       );
 
-      const res = (await reposReq.json()) as GithubRepo[];
+      const allRepos = (await reposReq.json()) as GithubRepo[];
 
-      interaction.editReply("Creating repository threads");
+      const newRepos = allRepos.filter((repo) =>
+        gitLogChannel.threads.cache.every((thread) => thread.name != repo.name),
+      );
 
-      for (const repo of res) {
-        if (
-          gitLogChannel.threads.cache.find(
-            (thread) => thread.name === repo.name,
-          )
-        ) {
-          continue;
-        }
+      if (newRepos.length > 0) {
+        interaction.editReply("Creating repository threads");
 
-        const message = await repoThreadsWebhook.send({
-          threadName: repo.name,
-          content: `<@${interaction.user.id}>`,
-        });
+        for (const repo of newRepos) {
+          const message = await repoThreadsWebhook.send({
+            threadName: repo.name,
+            content: `<@${interaction.user.id}>`,
+          });
 
-        await repoThreadsWebhook.editMessage(message.id, {
-          content: "",
-          embeds: [
-            {
-              fields: [
-                {
-                  name: "Created",
-                  value: `<t:${Date.parse(repo.created_at) / 1000}:R>`,
-                  inline: true,
+          await repoThreadsWebhook.editMessage(message.id, {
+            content: "",
+            embeds: [
+              {
+                fields: [
+                  {
+                    name: "Created",
+                    value: `<t:${Date.parse(repo.created_at) / 1000}:R>`,
+                    inline: true,
+                  },
+                  {
+                    name: "Pushed",
+                    value: `<t:${Date.parse(repo.pushed_at) / 1000}:R>`,
+                    inline: true,
+                  },
+                  {
+                    name: "Updated",
+                    value: `<t:${Date.parse(repo.updated_at) / 1000}:R>`,
+                    inline: true,
+                  },
+                ],
+                color: 5763719,
+                author: {
+                  name: repo.full_name,
+                  icon_url: repo.owner.avatar_url,
                 },
-                {
-                  name: "Pushed",
-                  value: `<t:${Date.parse(repo.pushed_at) / 1000}:R>`,
-                  inline: true,
-                },
-                {
-                  name: "Updated",
-                  value: `<t:${Date.parse(repo.updated_at) / 1000}:R>`,
-                  inline: true,
-                },
-              ],
-              color: 5763719,
-              author: {
-                name: repo.full_name,
-                icon_url: repo.owner.avatar_url,
               },
-            },
-          ],
-          threadId: message.channelId,
-          components: [
-            {
-              type: ComponentType.ActionRow,
-              components: [
-                {
-                  type: ComponentType.Button,
-                  style: ButtonStyle.Link,
-                  label: "Open repository",
-                  url: repo.html_url,
-                },
-              ],
-            },
-          ],
-        });
+            ],
+            threadId: message.channelId,
+            components: [
+              {
+                type: ComponentType.ActionRow,
+                components: [
+                  {
+                    type: ComponentType.Button,
+                    style: ButtonStyle.Link,
+                    label: "Open repository",
+                    url: repo.html_url,
+                  },
+                ],
+              },
+            ],
+          });
+        }
       }
 
       await interaction.editReply({ content: "Fetching git webhook" });
