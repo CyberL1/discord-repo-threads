@@ -63,6 +63,9 @@ export default {
 
     const allRepos = (await reposReq.json()) as GithubRepo[];
 
+    await interaction.editReply("Fetching git log channel threds");
+    await gitLogChannel.threads.fetch();
+
     const newRepos = allRepos.filter((repo) =>
       gitLogChannel.threads.cache.every((thread) => thread.name != repo.name),
     );
