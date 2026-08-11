@@ -61,10 +61,15 @@ export default {
       `https://api.github.com/users/${username}/repos?per_page=100`,
     );
 
+    if (!reposReq.ok) {
+      await interaction.editReply(`User \`${username}\` not found`);
+      return;
+    }
+
     const allRepos = (await reposReq.json()) as GithubRepo[];
 
     await interaction.editReply("Fetching git log channel threds");
-    await gitLogChannel.threads.fetch();
+    await gitLogChannel.threads.fetch({ archived: { fetchAll: true } });
 
     const newRepos = allRepos.filter((repo) =>
       gitLogChannel.threads.cache.every((thread) => thread.name != repo.name),
